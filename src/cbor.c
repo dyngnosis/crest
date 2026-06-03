@@ -111,9 +111,9 @@ static int cbor_decode_r(const uint8_t *data, size_t len, size_t *pos, Value **o
                 return *out ? 0 : -1;
             }
             if (read_additional(data, len, pos, add, &argument, &indefinite) != 0) return -1;
-            if (*pos + argument > len) return -1;
+            if (len - *pos < 8) return -1;
             *out = value_new_bytes(data + *pos, (size_t)argument);
-            *pos += argument;
+            *pos += (size_t)argument;
             return *out ? 0 : -1;
         }
         case MT_TSTR: {
@@ -141,9 +141,9 @@ static int cbor_decode_r(const uint8_t *data, size_t len, size_t *pos, Value **o
                 return *out ? 0 : -1;
             }
             if (read_additional(data, len, pos, add, &argument, &indefinite) != 0) return -1;
-            if (*pos + argument > len) return -1;
+            if (len - *pos < 8) return -1;
             *out = value_new_string((const char *)(data + *pos), (size_t)argument);
-            *pos += argument;
+            *pos += (size_t)argument;
             return *out ? 0 : -1;
         }
         case MT_ARRAY: {
