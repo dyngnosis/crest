@@ -1,0 +1,5 @@
+services:
+  crest:
+    build: .
+    ports:
+      - "4005:4005"
