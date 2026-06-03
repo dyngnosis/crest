@@ -7,6 +7,7 @@ TARGET  = crest
 SRCS    = src/main.c      \
           src/http.c      \
           src/handler.c   \
+          src/detect.c    \
           src/msgpack.c   \
           src/cbor.c      \
           src/tlv.c       \

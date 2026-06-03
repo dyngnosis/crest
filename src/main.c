@@ -77,6 +77,12 @@ static int route(int client_fd, HttpRequest *req) {
         return 0;
     }
 
+    /* POST /detect */
+    if (strcmp(method, "POST") == 0 && strcmp(path, "/detect") == 0) {
+        handle_detect(client_fd, req);
+        return 0;
+    }
+
     return -1;
 }
 

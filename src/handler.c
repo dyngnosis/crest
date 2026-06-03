@@ -10,6 +10,7 @@
 #include "inspect.h"
 #include "stream.h"
 #include "util.h"
+#include "detect.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -245,6 +246,54 @@ void handle_validate(int fd, HttpRequest *req) {
              errors);
     free(errors);
 
+    send_json_response(fd, 200, resp);
+}
+
+/* =========================================================
+ * handle_detect
+ * ========================================================= */
+
+void handle_detect(int fd, HttpRequest *req) {
+    if (!req->body || req->body_len == 0) {
+        send_error(fd, 400, "request body required");
+        return;
+    }
+
+    detected_fmt_t fmt = detect_format(req->body, req->body_len);
+
+    char preview[256] = "null";
+
+    if (fmt != FMT_UNKNOWN) {
+        Value *v = NULL;
+        if (fmt == FMT_CBOR) {
+            size_t consumed = 0;
+            cbor_decode(req->body, req->body_len, &v, &consumed);
+        } else if (fmt == FMT_MSGPACK) {
+            mp_value_t *mp = NULL;
+            if (mp_parse_buf(req->body, req->body_len, &mp) == 0) {
+                char *js = mp_to_json(mp, 0);
+                mp_free(mp);
+                if (js) {
+                    v = json_to_value(js, strlen(js));
+                    free(js);
+                }
+            }
+        }
+
+        if (v) {
+            char *js = value_to_json(v, 0);
+            if (js) {
+                snprintf(preview, sizeof(preview), "%s", js);
+                free(js);
+            }
+            value_free(v);
+        }
+    }
+
+    char resp[512];
+    snprintf(resp, sizeof(resp),
+             "{\"format\":\"%s\",\"size\":%zu,\"preview\":%s}",
+             fmt_name(fmt), req->body_len, preview);
     send_json_response(fd, 200, resp);
 }
 
